@@ -1,21 +1,37 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Base Sepolia dApp</title></head><body>
+<html><head><meta charset="utf-8"><title>OKX Wallet PoC — Base Sepolia</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 16px}
+button{font-size:15px;padding:9px 14px;margin:4px 6px 4px 0;cursor:pointer}
+pre{background:#f4f4f4;padding:12px;border-radius:6px;white-space:pre-wrap;word-break:break-all}
+.big{font-size:22px;font-weight:600}</style></head><body>
 <h2>OKX Wallet — Base Sepolia PoC</h2>
 <p>origin: <b id="o"></b></p>
+<p>wallet: <code id="me"></code></p>
+<p>balance: <b class="big" id="bal">–</b> wei</p>
+<p>
+  <button onclick="connect()">1) Connect</button>
+  <button onclick="addChain()">2) Add / switch to Base Sepolia</button>
+  <button onclick="send()">3) Send 0.00001 ETH</button>
+  <button onclick="approve()">4) approve(0x…dEaD, MAX)</button>
+  <button onclick="bal()">refresh balance</button>
+</p>
 <pre id="r">ready</pre>
 <script>
 const R=document.getElementById('r');
-document.getElementById('o').textContent=location.origin;
 const ME='0x006b3DB38B36247b91152a3fb1acdDdF5a0cCfeC';
-const CHAIN={chainId:'0x14a34',chainName:'Base Sepolia',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},
+document.getElementById('o').textContent=location.origin;
+document.getElementById('me').textContent=ME;
+const CHAIN={chainId:'0x14a34',chainName:'Base Sepolia',
+  nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},
   rpcUrls:['https://sepolia.base.org'],blockExplorerUrls:['https://sepolia.basescan.org']};
-const call=async(m,p)=>{try{const v=await window.ethereum.request({method:m,params:p});R.textContent=m+' -> '+JSON.stringify(v);return v}catch(e){R.textContent=m+' ERR '+e.message;throw e}};
-window.connect=()=>call('eth_requestAccounts',[]);
-window.addChain=()=>call('wallet_addEthereumChain',[CHAIN]);
-window.switchChain=()=>call('wallet_switchEthereumChain',[{chainId:'0x14a34'}]);
-window.bal=()=>call('eth_getBalance',[ME,'latest']);
-window.send=()=>call('eth_sendTransaction',[{from:ME,to:'0x000000000000000000000000000000000000dEaD',value:'0x2d79883d2000'}]);
-window.approve=()=>call('eth_sendTransaction',[{from:ME,to:'0x036CbD53842c5426634e7929541eC2318f3dCF7e',
+const call=async(m,p)=>{try{const v=await window.ethereum.request({method:m,params:p});R.textContent=m+' -> '+JSON.stringify(v);return v}
+  catch(e){R.textContent=m+' ERR '+e.code+' '+e.message;throw e}};
+const connect=()=>call('eth_requestAccounts',[]);
+const addChain=()=>call('wallet_addEthereumChain',[CHAIN]);
+const bal=async()=>{const v=await call('eth_getBalance',[ME,'latest']);document.getElementById('bal').textContent=BigInt(v).toString();return v};
+const send=()=>call('eth_sendTransaction',[{from:ME,to:'0x000000000000000000000000000000000000dEaD',value:'0x9184e72a000'}]);
+const approve=()=>call('eth_sendTransaction',[{from:ME,to:'0x036CbD53842c5426634e7929541eC2318f3dCF7e',
   data:'0x095ea7b3'+'000000000000000000000000000000000000dead'+'f'.repeat(64),value:'0x0'}]);
-window.chainId=()=>call('eth_chainId',[]);
+const chainId=()=>call('eth_chainId',[]);
+bal().catch(()=>{});
 </script></body></html>
