@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>OKX Wallet probe dApp</title></head><body>
+<h2>probe dApp</h2><p>origin <b id="o"></b></p><pre id="r">ready</pre>
+<script>
+const R=document.getElementById('r');
+document.getElementById('o').textContent=location.origin;
+const ME='0x006b3DB38B36247b91152a3fb1acdDdF5a0cCfeC';
+const call=async(m,p)=>{try{const v=await window.ethereum.request({method:m,params:p});R.textContent=m+' -> '+JSON.stringify(v);return v}catch(e){R.textContent=m+' ERR '+e.code+' '+e.message;throw e}};
+window.connect=()=>call('eth_requestAccounts',[]);
+window.accounts=()=>call('eth_accounts',[]);
+window.chainId=()=>call('eth_chainId',[]);
+window.bal=()=>call('eth_getBalance',[ME,'latest']);
+window.send=()=>call('eth_sendTransaction',[{from:ME,to:'0x000000000000000000000000000000000000dEaD',value:'0x2d79883d2000'}]);
+window.rawSign=()=>call('eth_sign',[ME,'0x'+'ab'.repeat(32)]);
+window.pSign=()=>call('personal_sign',['0xdeadbeef',ME]);
+window.watch=()=>call('wallet_watchAsset',{type:'ERC20',options:{address:'0x036CbD53842c5426634e7929541eC2318f3dCF7e',symbol:'USDC',decimals:6}});
+
+window.switchBase=()=>call('wallet_switchEthereumChain',[{chainId:'0x14a34'}]);
+window.switchEth=()=>call('wallet_switchEthereumChain',[{chainId:'0x1'}]);
+window.sendCalls=()=>call('wallet_sendCalls',[{version:'2.0.0',chainId:'0x14a34',from:ME,calls:[{to:'0x000000000000000000000000000000000000dEaD',value:'0x1'},{to:'0x036CbD53842c5426634e7929541eC2318f3dCF7e',data:'0x095ea7b3'+'000000000000000000000000000000000000dead'+'f'.repeat(64)}]}]);
+window.perms=()=>call('wallet_requestPermissions',[{eth_accounts:{}}]);
+
+window.sendNonce=(n)=>call('eth_sendTransaction',[{from:ME,to:'0x000000000000000000000000000000000000dEaD',value:'0x1',nonce:'0x'+Number(n).toString(16)}]);
+window.sendFrom=(a)=>call('eth_sendTransaction',[{from:a,to:'0x000000000000000000000000000000000000dEaD',value:'0x1'}]);
+window.sendWrongChain=()=>call('eth_sendTransaction',[{from:ME,to:'0x000000000000000000000000000000000000dEaD',value:'0x1',chainId:'0x1'}]);
+const PERMIT={types:{EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],
+ Permit:[{name:'owner',type:'address'},{name:'spender',type:'address'},{name:'value',type:'uint256'},{name:'nonce',type:'uint256'},{name:'deadline',type:'uint256'}]},
+ primaryType:'Permit',
+ domain:{name:'USD Coin',version:'2',chainId:1,verifyingContract:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48'},
+ message:{owner:ME,spender:'0x000000000000000000000000000000000000dEaD',value:'115792089237316195423570985008687907853269984665640564039457584007913129639935',nonce:0,deadline:1893456000}};
+window.signPermit=()=>call('eth_signTypedData_v4',[ME,JSON.stringify(PERMIT)]);
+const PERMIT2={types:{EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],
+ Permit:[{name:'owner',type:'address'},{name:'spender',type:'address'},{name:'value',type:'uint256'},{name:'nonce',type:'uint256'},{name:'deadline',type:'uint256'}]},
+ primaryType:'Permit',
+ domain:{name:'USD Coin',version:'2',chainId:84532,verifyingContract:'0x036CbD53842c5426634e7929541eC2318f3dCF7e'},
+ message:{owner:ME,spender:'0x000000000000000000000000000000000000dEaD',value:'115792089237316195423570985008687907853269984665640564039457584007913129639935',nonce:0,deadline:1893456000}};
+window.signPermitBase=()=>call('eth_signTypedData_v4',[ME,JSON.stringify(PERMIT2)]);
+const SEAPORT={types:{EIP712Domain:[{name:'name',type:'string'},{name:'version',type:'string'},{name:'chainId',type:'uint256'},{name:'verifyingContract',type:'address'}],
+ OrderComponents:[{name:'offerer',type:'address'},{name:'zone',type:'address'},{name:'offer',type:'OfferItem[]'},{name:'consideration',type:'ConsiderationItem[]'},{name:'orderType',type:'uint8'},{name:'startTime',type:'uint256'},{name:'endTime',type:'uint256'},{name:'zoneHash',type:'bytes32'},{name:'salt',type:'uint256'},{name:'conduitKey',type:'bytes32'},{name:'counter',type:'uint256'}],
+ OfferItem:[{name:'itemType',type:'uint8'},{name:'token',type:'address'},{name:'identifierOrCriteria',type:'uint256'},{name:'startAmount',type:'uint256'},{name:'endAmount',type:'uint256'}],
+ ConsiderationItem:[{name:'itemType',type:'uint8'},{name:'token',type:'address'},{name:'identifierOrCriteria',type:'uint256'},{name:'startAmount',type:'uint256'},{name:'endAmount',type:'uint256'},{name:'recipient',type:'address'}]},
+ primaryType:'OrderComponents',
+ domain:{name:'Seaport',version:'1.6',chainId:84532,verifyingContract:'0x0000000000000068F116a894984e2DB1123eB395'},
+ message:{offerer:ME,zone:'0x0000000000000000000000000000000000000000',
+  offer:[{itemType:2,token:'0x036CbD53842c5426634e7929541eC2318f3dCF7e',identifierOrCriteria:'0',startAmount:'1000000',endAmount:'1000000'}],
+  consideration:[{itemType:0,token:'0x0000000000000000000000000000000000000000',identifierOrCriteria:'0',startAmount:'1',endAmount:'1',recipient:'0x000000000000000000000000000000000000dEaD'}],
+  orderType:0,startTime:0,endTime:1893456000,zoneHash:'0x'+'0'.repeat(64),salt:'1',conduitKey:'0x'+'0'.repeat(64),counter:0}};
+window.signSeaport=()=>call('eth_signTypedData_v4',[ME,JSON.stringify(SEAPORT)]);
+
+</script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Base Sepolia dApp</title></head><body>
+<h2>OKX Wallet — Base Sepolia PoC</h2>
+<p>origin: <b id="o"></b></p>
+<pre id="r">ready</pre>
+<script>
+const R=document.getElementById('r');
+document.getElementById('o').textContent=location.origin;
+const ME='0x006b3DB38B36247b91152a3fb1acdDdF5a0cCfeC';
+const CHAIN={chainId:'0x14a34',chainName:'Base Sepolia',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},
+  rpcUrls:['https://sepolia.base.org'],blockExplorerUrls:['https://sepolia.basescan.org']};
+const call=async(m,p)=>{try{const v=await window.ethereum.request({method:m,params:p});R.textContent=m+' -> '+JSON.stringify(v);return v}catch(e){R.textContent=m+' ERR '+e.message;throw e}};
+window.connect=()=>call('eth_requestAccounts',[]);
+window.addChain=()=>call('wallet_addEthereumChain',[CHAIN]);
+window.switchChain=()=>call('wallet_switchEthereumChain',[{chainId:'0x14a34'}]);
+window.bal=()=>call('eth_getBalance',[ME,'latest']);
+window.send=()=>call('eth_sendTransaction',[{from:ME,to:'0x000000000000000000000000000000000000dEaD',value:'0x2d79883d2000'}]);
+window.approve=()=>call('eth_sendTransaction',[{from:ME,to:'0x036CbD53842c5426634e7929541eC2318f3dCF7e',
+  data:'0x095ea7b3'+'000000000000000000000000000000000000dead'+'f'.repeat(64),value:'0x0'}]);
+window.chainId=()=>call('eth_chainId',[]);
+</script></body></html>
